@@ -1,188 +1,88 @@
-# 🎓 Degree Progress Tracker
-A full-stack web application that tracks a student's academic progress across multiple degree programs. It calculates completed credits, missing requirements, and visualizes degree progress in an interactive dashboard.
+# Degree Progress Tracker
 
----
+Full-stack degree progress tracker with a Vite + React + TypeScript frontend and a Node.js + TypeScript API backed by MongoDB Atlas.
 
-## 🚀 Features
-- Student degree progress dashboard
-- Multi-degree program tracking
-- Completed nd missing course views
-- Overall progress calculation
-- Login page with JWT authentication
-- Protected dashboard route
-- Logout support
-- PostgreSQL-backend user model
+## Requirements
 
----
+- Node.js 18 or newer
+- npm
+- A MongoDB Atlas database named `degree_progress`
 
-## 🏗️ Tech Stack
+## Configure the API
 
-### Backend
-- Python
-- FastAPI
-- SQLAlchemy
-- Uvicorn
-### Frontend
-- React
-- JavaScript
-- CSS
-### Database
-- PostgreSQL
-### Authentication
-- JWT access tokens
-- bcrypt password hashing
+Create or update `backend/.env` with:
 
----
-
-## Environment Variables
-
-Create a `.env` file inside `backend/`:
-
-DATABASE_URL=postgresql://postgres:your_password@localhost:5432/degree_progress
-JWT_SECRET_KEY=replace_with_a_long_random_secret
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+MONGODB_DB=degree_progress
+JWT_SECRET_KEY=<long-random-secret>
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=5
+PORT=8000
+FRONTEND_ORIGINS=http://localhost:5173
+FRONTEND_BASE_URL=http://localhost:5173
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<smtp-username>
+SMTP_PASSWORD=<smtp-password>
+SMTP_FROM="Degree Progress Tracker <noreply@example.com>"
+```
 
----
+Keep the Atlas URI, JWT secret, and SMTP credentials private and out of source control. The API reads existing users from the `users` collection and verifies bcrypt password hashes. It supports the existing hash field names `hashed_password`, `hashedPassword`, `password_hash`, `passwordHash`, or `password`.
 
-## ⚙️ Backend Setup (FastAPI)
+Install dependencies and start the API from `backend/`:
 
-### 1. Install dependencies
-From the `backend/` folder:
-
-pip install fastapi uvicorn
-
-If using a requirements file:
-
-pip install -r requirements.txt
-
-### 2. Run backend server
-From the backend/ directory:
-
-.\venv\Scripts\Activate.ps1
-
-uvicorn app.main:app --reload
-
-Backend runs at:
-
-http://127.0.0.1:8000
-
-### 3. Test API
-Open in browser or Postman:
-
-http://127.0.0.1:8000/progress
-
-Expected response:
-
-{
-  "student": "Natasha Romanoff",
-  "major": { ... },
-  "minor": { ... }
-}
-
-and API docs are available at:
-
-http://127.0.0.1:8000/docs
-
----
-
-## 🌐 Frontend Setup (React)
-
-### 1. Install dependencies
-From the frontend/ folder:
-
+```powershell
 npm install
-
-### 2. Run frontend
-.\venv\Scripts\Activate.ps1 (if not already done from the backend)
-
 npm run dev
+```
 
-OR (if Create React App):
+The API listens on `http://127.0.0.1:8000`.
 
-npm start
+## Seed the sample degree data
 
-### 3. Open in browser
-http://localhost:3000
+The original sample Computer Science Major, Business Minor, course requirements, and completed courses are now insertable MongoDB records. Run this once from `backend/` to upsert the sample data and link it to the existing user:
 
----
+```powershell
+npm run seed:mock
+```
 
-## 🗝️ Authentication Flow
+The seed command selects the existing user automatically when exactly one user is present. If there are multiple users, set `SEED_USER_EMAIL` in `backend/.env` to select the intended account before running it. Seeding is explicit and idempotent; starting the API does not seed or overwrite sample data.
 
-1. Register a user through `POST /auth/register/`
-2. Log in through `POST /auth/login`
-3. The backend returns a JWT access token
-4. The frontend stores the token in `localStorage`
-5. Axios attaches the token to protected requests using the `Authorization` header
-6. Protected pages redirect unauthenticated users to `/login`
-7. Logout removes the token and returns the user to the login page
+Records are written to `courses`, `degree_programs`, `degree_requirements`, and `student_completed_courses`. The selected user's `degree_program_ids` field links that account to the two programs. New reset records in `password_reset_tokens` store only SHA-256 hashes of one-time tokens. Reset links expire after 30 minutes, and requesting a new link invalidates prior active links for that user.
 
----
+## Configure and start the frontend
 
-## 📊 API Endpoints
+Optionally create `frontend/.env`:
 
-### Auth
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
 
-| Method | Endpoint | Description |
+Then from `frontend/`:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`).
+
+## API
+
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| POST | `/auth/register` | Create a new user account |
-| POST | `/auth/login` | Log in and receive a JWT |
-| GET | `/auth/me` | Get the current authenticated user |
+| `POST` | `/auth/register` | Register a user |
+| `POST` | `/auth/login` | Sign in and receive a bearer token |
+| `POST` | `/auth/forgot-password` | Email a one-time reset link |
+| `POST` | `/auth/reset-password` | Set a new password with a valid reset token |
+| `GET` | `/auth/me` | Return the authenticated user |
+| `GET` | `/progress` | Return that user's major and minor progress |
+| `GET` | `/health` | API health status |
 
-### Progress
+The dashboard's progress endpoint requires the bearer token returned by login. Password reset requires valid SMTP settings; reset requests are rate-limited and return a generic response to avoid revealing whether an email belongs to an account.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/progress` | Get the authenticated student's progress report |
+## PostgreSQL
 
----
-
-## ⚠️ Notes
-
-### Database
-The current database work includes a `users` table for authentication.
-
-Recommended future tables:
-
-- students
-- courses
-- degrees
-- degree_requirements
-- student_completed_courses
-
-The dashboard currently still uses mock academic progress data. A future improvement is to connect `/progress` to real student/course records from PostgreSQL.
-
-### UI
-The frontend includes:
-
-- A login page styled after the provided UI mockups
-- A protected dashboard page
-- A red gradient student hero section
-- Program progress cards
-- Completed and missing course lists
-
----
-
-## Known Limitations
-
-- Academic progress data is currently mock data.
-- JWT tokens are stored in `localStorage`; production apps should consider HttpOnly secure cookies.
-- Database migrations are not yet configured with Alembic.
-- Password reset and email verification are not implemented.
-
----
-
-## 🧠 Future Improvements
-
-- Replace mock data with PostgreSQL-backed student records
-- Add Alembic migrations
-- Add role-based access for students, advisors, and admins
-- Add registration page in the frontend
-- Add password reset flow
-- Add tests for auth and protected routes
-- Deploy backend and frontend
-
----
-
-## 👨‍💻 Author
-Built as a degree progress tracking system for academic planning and visualization.
+The application backend no longer uses PostgreSQL, SQLAlchemy, or `DATABASE_URL`; authentication and degree progress use MongoDB Atlas. This code migration does not connect to, empty, or delete an external PostgreSQL database.

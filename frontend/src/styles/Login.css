@@ -1,74 +1,118 @@
 .login {
+    position: relative;
     min-height: 100vh;
-    background: #f8fafc;
+    background:
+        radial-gradient(ellipse at 15% 15%, rgba(200, 32, 50, 0.075), transparent 35%),
+        radial-gradient(ellipse at 90% 85%, rgba(159, 23, 41, 0.06), transparent 34%),
+        #f5f6f8;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 48px 18px;
+    padding: 32px 18px;
     color: #0f172a;
 }
 
 .panel {
     width: 100%;
-    max-width: 448px;
+    max-width: 460px;
+    padding: clamp(26px, 6vw, 42px);
+    border: 1px solid #e8e9ed;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 20px 60px rgba(24, 33, 51, 0.09);
 }
 .panel h1 {
-    font-size: 30px;
-    line-height: 1.1;
-    margin: 0 0 6px;
-    color: #050505;
+    margin: 0 0 8px;
+    color: #172033;
+    font-size: clamp(27px, 6vw, 32px);
+    letter-spacing: -0.04em;
+    line-height: 1.12;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #ef1717;
-    font-weight: 700;
-    font-size: 14px;
-    margin-bottom: 28px;
+    gap: 10px;
+    margin-bottom: 30px;
+    color: #9f1729;
+    font-size: 13px;
+    font-weight: 800;
+}
+.brand .input-icon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    place-items: center;
+    border-radius: 11px;
+    background: #fff0f2;
+    color: #c82032;
+    font-size: 17px;
 }
 
 .subtitle {
-    margin: 0 0 36px;
-    color: #334155;
+    margin: 0 0 28px;
+    color: #697386;
     font-size: 14px;
+    line-height: 1.55;
 }
 
 .form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 .form label {
-    color: #050595;
-    font-size: 14px;
-    font-weight: 700;
-    margin-top: 14px;
+    margin-top: 8px;
+    color: #384357;
+    font-size: 13px;
+    font-weight: 750;
 }
 .form button {
-    height: 42px;
+    min-height: 45px;
     border: 0;
-    border-radius: 11px;
-    margin-top: 8px;
-    background: #ef1717;
+    border-radius: 10px;
+    margin-top: 10px;
+    background: #c82032;
     color: white;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 800;
     cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
 }
 .form button:hover {
-    background: #d91414;
+    background: #a91c2d;
+    transform: translateY(-1px);
+}
+.form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.form-link {
+    align-self: flex-start;
+    margin-top: 4px;
+    color: #a51d2d;
+    font-size: 14px;
+    text-decoration: none;
+}
+.form-link:hover {
+    text-decoration: underline;
 }
 
 .input-shell {
-    height: 40px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    min-height: 45px;
+    border: 1px solid #e1e4e9;
+    border-radius: 10px;
     background: white;
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 0 12px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.input-shell:focus-within {
+    border-color: #d35463;
+    box-shadow: 0 0 0 3px rgba(200, 32, 50, 0.1);
 }
 .input-shell input {
     border: 0;
@@ -78,6 +122,9 @@
     background: transparent;
     color: #0f172a;
 }
+.input-shell input:focus {
+    outline: 0;
+}
 
 .input-icon {
     color: #64748b;
@@ -86,10 +133,38 @@
 }
 
 .error {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
+    margin: 2px 0;
+    border: 1px solid #f3c9ce;
     border-radius: 10px;
-    padding: 10px 12px;
+    background: #fff3f4;
+    color: #9f1729;
+    padding: 11px 12px;
     font-size: 14px;
+    line-height: 1.5;
+}
+
+.success {
+    margin: 2px 0;
+    border: 1px solid #c9e6d3;
+    border-radius: 10px;
+    background: #f0f8f2;
+    color: #286344;
+    padding: 11px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.success a {
+    color: inherit;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .panel {
+        padding: 25px 20px;
+        border-radius: 17px;
+    }
+
+    .brand {
+        margin-bottom: 25px;
+    }
 }
