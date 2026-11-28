@@ -40,23 +40,37 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard">
+      <header className="dashboard-topbar">
+        <div className="dashboard-brand">
+          <span className="dashboard-brand-mark">DP</span>
+          <span className="dashboard-brand-copy">
+            <strong>Degree Progress</strong>
+            <span>STUDENT PORTAL</span>
+          </span>
+        </div>
+        <button type="button" className="topbar-signout" onClick={handleLogout}>
+          Sign out <span aria-hidden="true">↗</span>
+        </button>
+      </header>
+
       <StudentHero
         student={data.student}
         studentId={data.student_id}
         overallPercent={overallPercent}
         overallCompleted={overallCompleted}
         overallRequired={overallRequired}
-        onLogout={handleLogout}
       />
 
       <div className="main-content">
         <ProgramSection
           title={data.major.program_name}
+          label="Honours major"
           data={data.major}
           onCompletedCourseClick={setSelectedCourse}
         />
         <ProgramSection
           title={data.minor.program_name}
+          label="Complementary minor"
           data={data.minor}
           onCompletedCourseClick={setSelectedCourse}
         />
@@ -67,12 +81,12 @@ export default function Dashboard() {
           <h3>Useful Links</h3>
           <p>Helpful academic resources</p>
           <div className="link-list">
-            <a href="https://students.yorku.ca/myonlineservices" target="_blank" className="small-badge">Online Services</a>
-            <a href="https://students.yorku.ca/york-gpa-calculator" target="_blank" className="small-badge">GPA Calculator</a>
-            <a href="https://lassonde.yorku.ca/student-life/connect-with-an-academic-advisor" target="_blank" className="small-badge">Connect with an Advisor</a>
-            <a href="https://lassonde.yorku.ca/co-op/" target="_blank" className="small-badge">Co-op Info</a>
-            <a href="https://myacademicrecord.students.yorku.ca/program-change" target="_blank" className="small-badge">Degree Change Request</a>
-            <a href="https://students.yorku.ca/sfs/scholarships-awards-bursaries" target="_blank" className="small-badge">Awards Search</a>
+            <a href="https://students.yorku.ca/myonlineservices" target="_blank" rel="noreferrer" className="small-badge">Online Services</a>
+            <a href="https://students.yorku.ca/york-gpa-calculator" target="_blank" rel="noreferrer" className="small-badge">GPA Calculator</a>
+            <a href="https://lassonde.yorku.ca/student-life/connect-with-an-academic-advisor" target="_blank" rel="noreferrer" className="small-badge">Connect with an Advisor</a>
+            <a href="https://lassonde.yorku.ca/co-op/" target="_blank" rel="noreferrer" className="small-badge">Co-op Info</a>
+            <a href="https://myacademicrecord.students.yorku.ca/program-change" target="_blank" rel="noreferrer" className="small-badge">Degree Change Request</a>
+            <a href="https://students.yorku.ca/sfs/scholarships-awards-bursaries" target="_blank" rel="noreferrer" className="small-badge">Awards Search</a>
           </div>
         </div>
       </aside>
@@ -90,7 +104,6 @@ interface StudentHeroProps {
   overallPercent: number;
   overallCompleted: number;
   overallRequired: number;
-  onLogout: () => void;
 }
 
 function StudentHero({
@@ -99,17 +112,16 @@ function StudentHero({
   overallPercent,
   overallCompleted,
   overallRequired,
-  onLogout,
 }: StudentHeroProps) {
   return (
     <section className="student-hero">
       <div className="student-info">
         <div>
-          <p className="eyebrow">Degree Progress Tracker</p>
-          <h1 style={{ color: "white" }}>{student}</h1>
-          <p className="student-meta">Honours Bachelor of Science - Computer Science Major / Business Minor</p>
-          <p className="student-meta">Lassonde School of Engineering</p>
-          {studentId && <p className="student-meta">Student ID: {studentId}</p>}
+          <p className="eyebrow">Your academic overview</p>
+          <h1>{student}</h1>
+          <p className="student-meta">Honours Bachelor of Science</p>
+          <p className="student-meta">Computer Science Major <span aria-hidden="true">·</span> Business Minor</p>
+          {studentId && <p className="student-id">Student ID <span>{studentId}</span></p>}
         </div>
       </div>
       <div className="overall-progress-card">
@@ -124,10 +136,9 @@ function StudentHero({
             style={{ width: `${overallPercent}%` }}
           />
         </div>
-        <a href="https://registrar.yorku.ca/graduation/apply" target="_blank" className="convocation-link">
+        <a href="https://registrar.yorku.ca/graduation/apply" target="_blank" rel="noreferrer" className="convocation-link">
           Apply for Convocation
         </a>
-        <button className="signout-button" onClick={onLogout}>Sign out</button>
       </div>
     </section>
   );
@@ -135,10 +146,12 @@ function StudentHero({
 
 function ProgramSection({
   title,
+  label,
   data,
   onCompletedCourseClick,
 }: {
   title: string;
+  label: string;
   data: ProgramProgress;
   onCompletedCourseClick: (course: Course) => void;
 }) {
@@ -149,8 +162,11 @@ function ProgramSection({
     <section className="program-card">
       <div className="program-header">
         <div>
+          <p className="program-kicker">{label}</p>
           <h2>{title}</h2>
-          <p>{summary.total_completed} / {summary.total_required} credits</p>
+          <p className="program-credits">
+            <strong>{summary.total_completed}</strong> of {summary.total_required} credits completed
+          </p>
         </div>
         <div className="percent-badge">{summary.progress_percent}%</div>
       </div>
@@ -165,12 +181,14 @@ function ProgramSection({
       <div className="view-toggle">
         <button
           className={viewMode === "all" ? "active" : ""}
+          aria-pressed={viewMode === "all"}
           onClick={() => setViewMode("all")}
         >
           All
         </button>
         <button
           className={viewMode === "completed" ? "active" : ""}
+          aria-pressed={viewMode === "completed"}
           onClick={() => setViewMode("completed")}
         >
           Completed
@@ -281,14 +299,14 @@ function CourseCard({
 function CourseModal({ course, onClose }: { course: Course; onClose: () => void }) {
   return (
     <div className="modal-backdrop">
-      <section className="course-modal">
-        <button className="modal-close" onClick={onClose}>x</button>
+      <section className="course-modal" role="dialog" aria-modal="true" aria-labelledby="course-modal-title">
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Close course details">×</button>
         <div className="modal-tags">
           <span>{course.code}</span>
           <span>{course.credits} credits</span>
         </div>
 
-        <h2>{course.name}</h2>
+        <h2 id="course-modal-title">{course.name}</h2>
         <p className="modal-description">
           This record tracks course completion and credits. Grades and assessment details are not
           stored.
